@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聲援</title>
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="聲援">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#0b0b0b;--red:#d0021b;--line:#cfcfcf;--mute:#666;--num:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font:17px/1.55 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+body.dark{background:var(--ink);color:#fff;--line:#444;--mute:#aaa}
+body.calling{background:var(--red);--line:#fff;--mute:#fff}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid #f5b800;outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--line);min-height:58px}
+header svg{width:46px;height:22px}
+h1{font-size:20px;letter-spacing:.14em;margin:0}
+h2{font-size:22px;margin:28px 0 4px}
+nav{margin-left:auto;display:flex}
+nav button{background:none;border:0;border-bottom:4px solid transparent;padding:14px 10px 10px}
+nav [aria-current]{border-color:currentColor;font-weight:700}
+@media(max-width:420px){header svg{display:none}nav button{padding:14px 7px 10px}}
+main{max-width:620px;margin:0 auto;padding:4px 16px 40px}
+main.wide{max-width:920px}
+.row{display:grid;grid-template-columns:3.6em 1fr;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.step{display:grid;grid-template-columns:72px 1fr 72px;align-items:center}
+.step button{height:68px;background:none;border:1px solid var(--line);font-size:30px}
+.step output{text-align:center;font:700 50px/1 var(--num)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:14px 2px;text-align:center;border:1px solid var(--line);margin:0 -1px -1px 0}
+.seg input:checked+span{background:#fff;color:#000;font-weight:700}
+.seg input:focus-visible+span{outline:3px solid #f5b800;outline-offset:-3px}
+#say{font-size:21px;margin:20px 0 14px}
+.big{display:block;width:100%;min-height:96px;border:0;background:var(--red);color:#fff;font-size:30px;font-weight:700;letter-spacing:.2em}
+.hint{color:var(--mute);font-size:15px}
+#calling{padding-top:8vh}
+#calling h2{font-size:52px;line-height:1.15;margin:0 0 16px}
+#calling p{font-size:25px;margin:0 0 20px}
+#calling .big{background:#fff;color:#000;margin-top:8vh}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px 0}
+.bar label{flex:1 1 200px}
+input[type=text],select{background:none;border:0;border-bottom:2px solid currentColor;padding:8px 0;width:100%}
+#gain{width:auto}
+.solid{background:var(--ink);color:#fff;border:0;padding:12px 22px;font-weight:700}
+.solid:disabled{opacity:.5}
+.plain{background:none;border:1px solid var(--ink);padding:6px 14px}
+#fall{display:block;width:100%;height:160px;border:1px solid var(--ink);image-rendering:pixelated}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;margin:12px 0}
+.facts b{font:700 21px var(--num)}
+#banner{background:var(--red);color:#fff;padding:16px 20px;margin-top:16px}
+#banner strong{display:block;font-size:clamp(28px,6vw,52px);line-height:1.2}
+#log{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}
+#log li{display:grid;grid-template-columns:5em 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#log time{font:700 19px var(--num)}
+#log small{display:block;color:var(--mute)}
+#log button{background:none;border:1px solid var(--ink);padding:6px 10px}
+#log .done{opacity:.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#help li{margin-bottom:8px}
+.beat{font:700 34px/1.2 var(--num);letter-spacing:.2em;margin:10px 0}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 24px}
+</style>
+</head>
+<body class="dark">
+<header>
+  <svg viewBox="0 0 54 24" aria-hidden="true"><path d="M2 9v6M7 9v6M12 9v6M21 2v20M27 2v20M33 2v20M42 9v6M47 9v6M52 9v6" stroke="currentColor" stroke-width="2.4"/></svg>
+  <h1>聲援</h1>
+  <nav id="nav">
+    <button data-go="send" aria-current="page">求救</button>
+    <button data-go="listen">收聽</button>
+    <button data-go="test">測試</button>
+    <button data-go="help">說明</button>
+  </nav>
+</header>
+
+<main id="send">
+  <div id="ask">
+    <div class="row"><span>樓層</span>
+      <div class="step" data-key="floor"><button data-d="-1" aria-label="樓層往下">−</button><output id="floor"></output><button data-d="1" aria-label="樓層往上">＋</button></div>
+    </div>
+    <div class="row"><span>人數</span>
+      <div class="step" data-key="people"><button data-d="-1" aria-label="減少人數">−</button><output id="people"></output><button data-d="1" aria-label="增加人數">＋</button></div>
+    </div>
+    <div class="row"><span>傷勢</span>
+      <div class="seg" role="radiogroup" aria-label="傷勢">
+        <label><input type="radio" name="injury" value="0"><span>沒受傷</span></label>
+        <label><input type="radio" name="injury" value="1"><span>有人受傷</span></label>
+        <label><input type="radio" name="injury" value="2"><span>無法移動</span></label>
+      </div>
+    </div>
+    <div class="row"><span>現場</span>
+      <div class="seg" role="radiogroup" aria-label="現場狀況">
+        <label><input type="radio" name="hazard" value="0"><span>無異狀</span></label>
+        <label><input type="radio" name="hazard" value="1"><span>煙或火</span></label>
+        <label><input type="radio" name="hazard" value="2"><span>淹水</span></label>
+        <label><input type="radio" name="hazard" value="3"><span>瓦斯味</span></label>
+      </div>
+    </div>
+    <p id="say"></p>
+    <button id="sos" class="big">開始求救</button>
+    <p class="hint">音量開到最大，並關閉靜音模式。電話打得通時，請先撥 119。</p>
+  </div>
+  <div id="calling" hidden>
+    <h2>正在求救</h2>
+    <p id="callText"></p>
+    <p id="callCount"></p>
+    <button id="stop" class="big">停止</button>
+  </div>
+</main>
+
+<main id="listen" class="wide" hidden>
+  <div id="banner" hidden><span id="bannerFrom"></span><strong id="bannerText"></strong></div>
+  <div class="bar">
+    <label>這台放在哪裡<input type="text" id="place" maxlength="20" placeholder="例如：3 樓東側走廊"></label>
+    <button id="mic" class="solid">開始收聽</button>
+  </div>
+  <canvas id="fall" width="640" height="128" aria-label="2000 到 3550 赫茲的聲音紀錄"></canvas>
+  <div class="facts">
+    <span>音量 <b id="level">–</b></span>
+    <span>訊號清晰度 <b id="quality">–</b></span>
+    <span>敲擊 <b id="tap">–</b></span>
+  </div>
+  <div class="facts">
+    <label><input type="checkbox" id="relay"> 收到後幫忙轉傳</label>
+    <label>敲擊靈敏度 <select id="gain"><option value="40">低</option><option value="20" selected>中</option><option value="10">高</option></select></label>
+  </div>
+  <p id="notice" class="hint" role="status">按「開始收聽」後，請允許使用麥克風。</p>
+  <ol id="log"></ol>
+</main>
+
+<main id="test" class="wide" hidden>
+  <h2>演算法測試</h2>
+  <p>不使用麥克風。程式產生訊號、加入白雜訊後再解碼，每個條件 30 次，並比較有無錯誤更正碼的差別。</p>
+  <button id="sim" class="solid">開始測試</button>
+  <table><thead><tr><th>訊雜比</th><th>有更正碼</th><th>沒有更正碼</th></tr></thead><tbody id="simRows"></tbody></table>
+
+  <h2>實地測試</h2>
+  <p>筆電先到「收聽」頁開始收聽，再由手機按「送出 20 次」。</p>
+  <div class="facts"><button id="burst" class="solid">送出 20 次</button><span id="sent"></span></div>
+  <div class="facts"><span>這台已收到 <b id="got">0</b> 次</span><button id="zero" class="plain">歸零</button></div>
+  <div class="bar">
+    <label>距離（公尺）<input type="text" id="dist" inputmode="decimal"></label>
+    <label>環境<input type="text" id="env" placeholder="例如：電視聲、隔一道門"></label>
+    <button id="keep" class="solid">記錄這一組</button>
+  </div>
+  <table><thead><tr><th>時間</th><th>距離</th><th>環境</th><th>收到</th><th>平均更正</th></tr></thead><tbody id="fieldRows"></tbody></table>
+  <button id="csv" class="plain">下載 CSV</button>
+</main>
+
+<main id="help" class="wide" hidden>
+  <h2>受困時</h2>
+  <ol>
+    <li>先確認自己安全。電話打得通時，請先撥 119。</li>
+    <li>到「求救」頁選擇樓層、人數、傷勢與現場狀況。</li>
+    <li>音量開到最大，按「開始求救」。</li>
+    <li>把手機放在門縫或靠近走廊的位置，不要用衣物蓋住喇叭。</li>
+    <li>手機會自動重複播送，不用一直按。獲救後再按「停止」。</li>
+  </ol>
+  <h2>沒有手機時</h2>
+  <p>敲擊牆面、門板或管線。先敲三下，停約兩秒，再敲三下，重複進行。</p>
+  <p class="beat">●●●　　●●●</p>
+  <h2>協助接收時</h2>
+  <ol>
+    <li>到「收聽」頁填入裝置位置，按「開始收聽」。</li>
+    <li>收到求救後，畫面會顯示樓層、人數與傷勢，請通知救援人員。</li>
+    <li>不確定內容是否正確時，先看接收次數；次數愈多，愈可靠。</li>
+    <li>需要延伸範圍時，可開啟「收到後幫忙轉傳」。</li>
+  </ol>
+  <h2>平常先準備</h2>
+  <p>有網路時先打開一次，確認頁尾顯示「已可離線使用」，再加入手機主畫面。</p>
+  <h2>使用限制</h2>
+  <p>聲音會受到距離、牆面與噪音影響，沒有收到訊號不代表沒有人受困。本程式是輔助工具，不能取代 119、消防設備與專業搜救。</p>
+</main>
+<footer id="offline">尚未存入離線資料</footer>
+
+<script>
+'use strict';
+/* ========== 1. 訊號參數 ========== */
+const T_SYM = 0.1;            // 每個符號 100 ms
+const F0 = 2000, DF = 50;     // 32 個頻率：2000 到 3550 Hz
+const TONES = 32, SUB = 8;    // 每個符號切成 8 個時間格
+const SYNC = [2, 9, 11, 1, 6, 13, 14, 5];
+const MASK = [7, 2, 13, 4, 11, 8, 1, 14, 5, 10, 3, 12, 6, 15, 9];
+const LEN = SYNC.length + MASK.length;
+const SYNC_MIN = 0.25, PAR = 6, MAX_HOP = 3, TEST_ID = 255;
+// 偶數位置與奇數位置使用不同頻率組，避免前一個音的殘響干擾判讀
+const toneIndex = (pos, v) => v * 2 + (pos & 1);
+
+/* ========== 2. GF(16) 與 Reed-Solomon (15,9) ========== */
+const EXP = new Uint8Array(30), LOG = new Uint8Array(16);
+for (let i = 0, x = 1; i < 15; i++) {
+  EXP[i] = EXP[i + 15] = x; LOG[x] = i;
+  x <<= 1; if (x & 16) x ^= 19;
+}
+const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+const inv = a => EXP[15 - LOG[a]];
+
+let GEN = [1];
+for (let i = 1; i <= PAR; i++) {
+  const next = new Array(GEN.length + 1).fill(0);
+  GEN.forEach((c, j) => { next[j] ^= c; next[j + 1] ^= mul(c, EXP[i]); });
+  GEN = next;
+}
+function rsEncode(data) {
+  const out = data.concat(new Array(PAR).fill(0));
+  for (let i = 0; i < data.length; i++) {
+    const c = out[i];
+    if (c) for (let j = 1; j < GEN.length; j++) out[i + j] ^= mul(GEN[j], c);
+  }
+  return data.concat(out.slice(data.length));
+}
+function syndromes(r) {
+  const s = [];
+  for (let i = 1; i <= PAR; i++) s.push(r.reduce((acc, c) => mul(acc, EXP[i]) ^ c, 0));
+  return s;
+}
+function solve(A, b) {                       // GF(16) 高斯消去
+  const n = b.length, M = A.map((row, i) => row.concat(b[i]));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    while (p < n && !M[p][c]) p++;
+    if (p === n) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    const k = inv(M[c][c]);
+    for (let j = c; j <= n; j++) M[c][j] = mul(M[c][j], k);
+    for (let i = 0; i < n; i++) {
+      const f = M[i][c];
+      if (i === c || !f) continue;
+      for (let j = c; j <= n; j++) M[i][j] ^= mul(f, M[c][j]);
+    }
+  }
+  return M.map(row => row[n]);
+}
+function rsDecode(word) {                    // 最多更正 3 個錯誤符號
+  const s = syndromes(word);
+  if (s.every(v => v === 0)) return { word: word.slice(), fixed: 0 };
+  for (let v = PAR / 2; v > 0; v--) {
+    const A = [], b = [];
+    for (let j = 1; j <= v; j++) {
+      A.push(Array.from({ length: v }, (_, k) => s[j + v - k - 2]));
+      b.push(s[j + v - 1]);
+    }
+    const lam = solve(A, b);
+    if (!lam) continue;
+    const pos = [];
+    for (let e = 0; e < 15; e++) {
+      let sum = 1;
+      lam.forEach((c, k) => { sum ^= mul(c, EXP[((15 - e) * (k + 1)) % 15]); });
+      if (!sum) pos.push(e);
+    }
+    if (pos.length !== v) continue;
+    const rows = Array.from({ length: v }, (_, i) => pos.map(e => EXP[(e * (i + 1)) % 15]));
+    const mag = solve(rows, s.slice(0, v));
+    if (!mag) continue;
+    const out = word.slice();
+    pos.forEach((e, i) => { out[14 - e] ^= mag[i]; });
+    if (syndromes(out).every(x => x === 0)) return { word: out, fixed: v };
+  }
+  return null;
+}
+
+/* ========== 3. 訊息格式（28 位元＋CRC-8） ========== */
+function crc8(nibbles) {
+  let c = 0x5a;
+  for (const n of nibbles) {
+    c ^= n << 4;
+    for (let i = 0; i < 4; i++) c = (c & 128 ? (c << 1) ^ 7 : c << 1) & 255;
+  }
+  return c;
+}
+function pack(m) {
+  const f = m.floor > 0 ? m.floor + 9 : m.floor + 10;
+  const d = [f >> 4, f & 15, m.people, (m.hazard << 2) | m.injury, m.id >> 4, m.id & 15, m.hop];
+  const c = crc8(d);
+  return d.concat(c >> 4, c & 15);
+}
+function unpack(d) {
+  const c = crc8(d.slice(0, 7));
+  if (d[7] !== (c >> 4) || d[8] !== (c & 15)) return null;
+  const f = (d[0] << 4) | d[1];
+  const m = { floor: f > 9 ? f - 9 : f - 10, people: d[2], injury: d[3] & 3, hazard: d[3] >> 2, id: (d[4] << 4) | d[5], hop: d[6] };
+  return m.people > 0 && m.injury < 3 && m.floor < 100 && m.hop <= MAX_HOP ? m : null;
+}
+const frameSymbols = m => SYNC.concat(rsEncode(pack(m)).map((v, i) => v ^ MASK[i]));
+
+/* ========== 4. 產生聲音 ========== */
+const silence = (fs, sec) => new Float32Array(Math.round(fs * sec));
+function join(parts) {
+  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+function synth(symbols, fs) {
+  const n = fs * T_SYM, ramp = fs * 0.006, out = new Float32Array(Math.ceil(n * symbols.length));
+  symbols.forEach((v, i) => {
+    const a = Math.round(i * n), b = Math.round((i + 1) * n);
+    const w = 2 * Math.PI * (F0 + toneIndex(i, v) * DF) / fs;
+    for (let k = a; k < b; k++) out[k] = 0.9 * Math.sin(w * (k - a)) * Math.min(1, (k - a) / ramp, (b - k) / ramp);
+  });
+  return out;
+}
+function morse(fs) {                         // 三短三長三短
+  const u = 0.09, ramp = fs * 0.005, out = silence(fs, u * 27);
+  let t = 0;
+  [1, 1, 1, 3, 3, 3, 1, 1, 1].forEach((m, i) => {
+    const a = Math.round(t * u * fs), n = Math.round(m * u * fs);
+    for (let k = 0; k < n; k++) out[a + k] = 0.9 * Math.sin(2 * Math.PI * 2730 * k / fs) * Math.min(1, k / ramp, (n - k) / ramp);
+    t += m + (i === 2 || i === 5 ? 3 : 1);
+  });
+  return out;
+}
+
+/* ========== 5. 敲擊節奏偵測 ========== */
+class KnockDetector {
+  constructor(fs, tonal, on) {
+    this.size = Math.round(fs * 0.005);      // 每 5 ms 計算一次能量
+    this.a = Math.exp(-2 * Math.PI * 200 / fs);
+    this.tonal = tonal; this.on = on; this.gain = 20;
+    this.x1 = this.y1 = this.sum = this.cnt = this.b = 0;
+    this.hist = new Float32Array(16);
+    this.floor = 1e-7; this.cand = null; this.last = -1e9;
+    this.group = []; this.good = -1e9;
+  }
+  push(x) {
+    const y = this.a * (this.y1 + x - this.x1);
+    this.x1 = x; this.y1 = y; this.sum += y * y;
+    if (++this.cnt < this.size) return;
+    this.block(this.sum / this.size);
+    this.sum = this.cnt = 0;
+  }
+  block(e) {
+    const b = this.b++, h = this.hist, at = i => h[(b - i) & 15];
+    h[b & 15] = e;
+    const before = (at(3) + at(4) + at(5) + at(6)) / 4;
+    if (!this.cand && b - this.last > 24 && e > 2e-6 && e > this.floor * this.gain && e > before * 6) this.cand = { b, peak: e };
+    const c = this.cand;
+    if (c) {
+      if (b - c.b < 4) c.peak = Math.max(c.peak, e);
+      if (b - c.b === 14) {                  // 70 ms 後要快速變小，才算敲擊
+        if ((e + at(1)) / 2 < c.peak * 0.25 && this.tonal() < 0.6) {
+          this.group.push(c.b); this.on.tap(this.group.length);
+        }
+        this.last = c.b; this.cand = null;
+      }
+    }
+    this.floor += (e - this.floor) * (e > this.floor ? 0.002 : 0.05);
+    this.close(b);
+  }
+  close(b) {                                 // 停頓 1 秒算一組結束
+    const g = this.group;
+    if (!g.length || b - g[g.length - 1] < 200) return;
+    this.group = [];
+    const d1 = g[1] - g[0], d2 = g[2] - g[1];
+    if (g.length !== 3 || Math.max(d1, d2) >= 1.7 * Math.min(d1, d2)) { this.good = -1e9; return; }
+    if (b - this.good < 1600) { this.good = -1e9; this.on.knock(); } else this.good = b;
+  }
+}
+
+/* ========== 6. 接收與解碼 ========== */
+class Listener {
+  constructor(fs, on) {
+    this.on = on;
+    this.hop = fs * T_SYM / SUB;
+    this.win = Math.round(fs * 0.06);
+    this.hann = Float32Array.from({ length: this.win }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (this.win - 1)));
+    this.coef = Array.from({ length: TONES }, (_, k) => 2 * Math.cos(2 * Math.PI * (F0 + k * DF) / fs));
+    this.ring = new Float32Array(65536);
+    this.tmp = new Float32Array(this.win);
+    this.E = Array.from({ length: 512 }, () => new Float32Array(TONES));
+    this.score = new Float32Array(512);
+    this.n = this.h = this.busyTill = this.tonal = 0;
+    this.done = -1; this.deaf = false;
+    this.taps = new KnockDetector(fs, () => this.tonal, on);
+  }
+  push(x) {
+    for (let i = 0; i < x.length; i++) {
+      const v = this.deaf ? 0 : x[i];
+      this.ring[this.n++ & 65535] = v;
+      if (!this.deaf) this.taps.push(v);
+    }
+    while (Math.round(this.h * this.hop) + this.win <= this.n) this.step(this.h++);
+  }
+  step(h) {
+    const { ring, tmp, hann, win } = this, from = Math.round(h * this.hop), row = this.E[h & 511];
+    for (let i = 0; i < win; i++) tmp[i] = ring[(from + i) & 65535] * hann[i];
+    let sum = 0, top = 0;
+    for (let k = 0; k < TONES; k++) {        // Goertzel：只計算需要的 32 個頻率
+      const c = this.coef[k];
+      let a = 0, b = 0;
+      for (let i = 0; i < win; i++) { const t = tmp[i] + c * a - b; b = a; a = t; }
+      const p = a * a + b * b - c * a * b;
+      row[k] = p; sum += p; if (p > top) top = p;
+    }
+    this.tonal = sum > 0 ? top / sum : 0;
+    if (this.on.row) this.on.row(row);
+
+    const s = h - (SYNC.length - 1) * SUB;
+    if (s >= 0) {
+      const q = this.syncScore(s);
+      this.score[s & 511] = q;
+      if (q > SYNC_MIN) this.busyTill = s + LEN * SUB;
+    }
+    const c = h - (LEN - 1) * SUB - SUB / 2;
+    if (c >= 0 && c > this.done) this.tryFrame(c);
+  }
+  syncScore(s) {
+    let total = 0;
+    for (let i = 0; i < SYNC.length; i++) {
+      const row = this.E[(s + i * SUB) & 511];
+      let sum = 1e-12;
+      for (let k = i & 1; k < TONES; k += 2) sum += row[k];
+      total += row[toneIndex(i, SYNC[i])] / sum;
+    }
+    return total / SYNC.length;
+  }
+  tryFrame(c) {
+    const q = this.score[c & 511];
+    if (q < SYNC_MIN) return;
+    for (let j = -SUB / 2; j <= SUB / 2; j++) if (this.score[(c + j) & 511] > q) return;
+    const rows = (LEN - 1) * SUB + 1, norm = new Float32Array(TONES), col = new Float32Array(rows);
+    let mean = 0;
+    for (let k = 0; k < TONES; k++) {        // 用中位數估計各頻率的背景噪音
+      for (let i = 0; i < rows; i++) { col[i] = this.E[(c + i) & 511][k]; mean += col[i]; }
+      col.sort();
+      norm[k] = col[rows >> 1];
+    }
+    mean /= rows * TONES;
+    for (const off of [0, -1, 1, -2, 2]) {
+      const word = MASK.map((m, i) => {
+        const pos = SYNC.length + i, row = this.E[(c + off + pos * SUB) & 511];
+        let best = 0, top = -1;
+        for (let v = 0; v < 16; v++) {
+          const k = toneIndex(pos, v), r = row[k] / (norm[k] + 0.05 * mean + 1e-12);
+          if (r > top) { top = r; best = v; }
+        }
+        return best ^ m;
+      });
+      const res = rsDecode(word), msg = res && unpack(res.word.slice(0, 9));
+      if (msg) {
+        const raw = word.slice(0, 9).every((v, i) => v === res.word[i]);   // 不靠更正碼是否也正確
+        this.done = c + (LEN - 2) * SUB;
+        this.on.frame(msg, q, res.fixed, raw);
+        return;
+      }
+    }
+  }
+}
+
+/* ========== 7. 介面共用 ========== */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const clock = d => d.toLocaleTimeString('zh-TW', { hour12: false });
+const INJURY = ['無人受傷', '有人受傷', '無法移動'], HAZARD = ['', '有煙或火', '淹水', '有瓦斯味'];
+const describe = m => [
+  m.floor > 0 ? `${m.floor} 樓` : `地下 ${-m.floor} 樓`,
+  m.people === 15 ? '15 人以上' : `${m.people} 人`,
+  INJURY[m.injury], HAZARD[m.hazard]
+].filter(Boolean).join('，');
+
+let ac = null, rx = null, mic = null, workletReady = false, lock = null;
+let run = 0, playing = null, level = -60, got = 0, fixSum = 0, queue = [];
+const alerts = [];
+
+function setSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
+async function audio() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state !== 'running') await ac.resume();
+}
+function play(data) {
+  return new Promise(done => {
+    const buf = ac.createBuffer(1, data.length, ac.sampleRate), src = ac.createBufferSource();
+    buf.copyToChannel(data, 0);
+    src.buffer = buf; src.connect(ac.destination); src.onended = done; src.start();
+    playing = src;
+  });
+}
+async function awake(on) {
+  try {
+    if (on) lock = await navigator.wakeLock.request('screen');
+    else if (lock) { await lock.release(); lock = null; }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (rx || !$('calling').hidden)) awake(true);
+});
+function go(view) {
+  for (const v of ['send', 'listen', 'test', 'help']) $(v).hidden = v !== view;
+  document.querySelectorAll('nav button').forEach(b => {
+    if (b.dataset.go === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  document.body.classList.toggle('dark', view === 'send');
+}
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.go); });
+
+/* ========== 8. 求救頁 ========== */
+const LIMIT = { floor: [-10, 99], people: [1, 15] };
+const state = Object.assign({ floor: 1, people: 1, injury: 0, hazard: 0 }, load('state', {}));
+function draw() {
+  $('floor').textContent = state.floor > 0 ? `${state.floor}F` : `B${-state.floor}`;
+  $('people').textContent = state.people === 15 ? '15+' : state.people;
+  document.querySelectorAll('.seg input').forEach(i => { i.checked = +i.value === state[i.name]; });
+  $('say').textContent = `會送出：${describe(state)}`;
+  save('state', state);
+}
+function bump(key, d) {
+  let v = state[key] + d;
+  if (key === 'floor' && v === 0) v += d;
+  state[key] = Math.min(LIMIT[key][1], Math.max(LIMIT[key][0], v));
+  draw();
+}
+document.querySelectorAll('.step button').forEach(b => {
+  const key = b.parentNode.dataset.key, d = +b.dataset.d;
+  let timer;
+  const again = () => { bump(key, d); timer = setTimeout(again, 110); };
+  b.addEventListener('pointerdown', () => { bump(key, d); timer = setTimeout(again, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, () => clearTimeout(timer)));
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(key, d); } });
+});
+document.querySelectorAll('.seg input').forEach(i => i.addEventListener('change', () => { state[i.name] = +i.value; draw(); }));
+
+function callingView(on) {
+  $('ask').hidden = on; $('calling').hidden = !on; $('nav').hidden = on;
+  document.body.classList.toggle('calling', on);
+}
+async function startSos() {
+  const mine = ++run;
+  if (rx) stopMic();
+  setSession('playback');
+  await audio();
+  awake(true);
+  const msg = { ...state, id: Math.floor(Math.random() * TEST_ID), hop: 0 }, fs = ac.sampleRate;
+  const frame = synth(frameSymbols(msg), fs);
+  const cycle = join([morse(fs), silence(fs, 0.3), frame, silence(fs, 0.4), frame, silence(fs, 0.4)]);
+  $('callText').textContent = describe(msg);
+  callingView(true);
+  for (let i = 1; mine === run; i++) {
+    $('callCount').textContent = `第 ${i} 輪播送中`;
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    await play(cycle);
+    if (mine === run) await sleep(3000 + Math.random() * 3000);   // 隨機停頓，降低多人同時求救時的碰撞
+  }
+}
+function stopSos() {
+  run++;
+  try { playing.stop(); } catch {}
+  awake(false);
+  callingView(false);
+}
+$('sos').onclick = startSos;
+$('stop').onclick = stopSos;
+
+/* ========== 9. 收聽頁 ========== */
+const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(2048); this.i = 0; }
+  process(inputs) {
+    const x = inputs[0][0];
+    if (x) for (const v of x) {
+      this.b[this.i++] = v;
+      if (this.i === 2048) { this.port.postMessage(this.b.slice()); this.i = 0; }
+    }
+    return true;
+  }
+});`;
+function feed(x) {
+  if (!rx) return;
+  rx.push(x);
+  let p = 0;
+  for (const v of x) p += v * v;
+  level += (10 * Math.log10(p / x.length + 1e-10) - level) * 0.2;
+  $('level').textContent = `${Math.round(level)} dB`;
+}
+async function startMic() {
+  try {
+    setSession('play-and-record');
+    await audio();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    const src = ac.createMediaStreamSource(stream), mute = ac.createGain();
+    mute.gain.value = 0;
+    let node;
+    try {
+      if (!workletReady) {
+        await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
+        workletReady = true;
+      }
+      node = new AudioWorkletNode(ac, 'tap');
+      node.port.onmessage = e => feed(e.data);
+    } catch {
+      node = ac.createScriptProcessor(2048, 1, 1);
+      node.onaudioprocess = e => feed(e.inputBuffer.getChannelData(0));
+    }
+    src.connect(node); node.connect(mute); mute.connect(ac.destination);
+    rx = new Listener(ac.sampleRate, {
+      frame: onFrame, knock: onKnock,
+      tap: n => { $('tap').textContent = `${n} 下`; },
+      row: r => queue.push(r)
+    });
+    rx.taps.gain = +$('gain').value;
+    mic = { stream, src, node };
+    awake(true);
+    $('mic').textContent = '停止收聽';
+    $('notice').textContent = '收聽中。聲音只在這台裝置分析，不會儲存或上傳。';
+    requestAnimationFrame(paint);
+  } catch (err) {
+    $('notice').textContent = `無法使用麥克風：${err.message}。請確認已允許權限，並使用 https 網址。`;
+  }
+}
+function stopMic() {
+  if (mic) { mic.stream.getTracks().forEach(t => t.stop()); mic.src.disconnect(); mic.node.disconnect(); }
+  mic = rx = null; queue = [];
+  awake(false);
+  $('mic').textContent = '開始收聽';
+  $('notice').textContent = '已停止收聽。';
+}
+$('mic').onclick = () => (rx ? stopMic() : startMic());
+$('gain').onchange = () => { if (rx) rx.taps.gain = +$('gain').value; };
+$('place').value = load('place', '');
+$('place').oninput = () => save('place', $('place').value);
+const place = () => $('place').value.trim() || '本機';
+
+const cv = $('fall'), cx = cv.getContext('2d', { alpha: false });
+cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+function paint() {
+  if (queue.length) {
+    const rows = queue.splice(0).slice(-120), w = rows.length * 2;
+    cx.drawImage(cv, -w, 0);
+    cx.fillStyle = '#fff'; cx.fillRect(cv.width - w, 0, w, cv.height);
+    rows.forEach((r, i) => {
+      for (let k = 0; k < TONES; k++) {
+        const v = Math.max(0, Math.min(1, (10 * Math.log10(r[k] + 1e-9) + 5) / 45));
+        if (v < 0.08) continue;
+        const g = Math.round(255 - v * 245);
+        cx.fillStyle = `rgb(${g},${g},${g})`;
+        cx.fillRect(cv.width - w + i * 2, (TONES - 1 - k) * 4, 2, 4);
+      }
+    });
+  }
+  if (rx) requestAnimationFrame(paint);
+}
+function raise(key, from, text, note) {
+  let a = alerts.find(x => x.key === key && (key !== 'knock' || !x.done));
+  if (!a) { a = { key, from, text, times: 0, done: false }; alerts.unshift(a); }
+  a.times++; a.last = new Date(); a.note = `${note}，共 ${a.times} 次`;
+  renderLog();
+  return a;
+}
+function onFrame(msg, q, fixed) {
+  $('quality').textContent = `${Math.round(q * 100)}%`;
+  if (msg.id === TEST_ID) { fixSum += fixed; $('got').textContent = ++got; return; }
+  const key = [msg.id, msg.floor, msg.people, msg.injury, msg.hazard].join('-');
+  const a = raise(key, '聲波求救', describe(msg), `${place()}收到，轉傳 ${msg.hop} 次，更正 ${fixed} 個符號`);
+  if ($('relay').checked && msg.hop < MAX_HOP && Date.now() - (a.relayed || 0) > 30000) {
+    a.relayed = Date.now();
+    relay(msg);
+  }
+}
+function onKnock() { raise('knock', '敲擊求救', `${place()}附近有規律敲擊`, '連續兩組三下'); }
+async function relay(msg) {                  // 先聽再送，避免和別人同時發聲
+  do { await sleep(1500 + Math.random() * 1500); } while (rx && rx.h < rx.busyTill);
+  if (!rx) return;
+  const fs = ac.sampleRate, f = synth(frameSymbols({ ...msg, hop: msg.hop + 1 }), fs);
+  rx.deaf = true;
+  await play(join([f, silence(fs, 0.4), f]));
+  await sleep(250);
+  if (rx) rx.deaf = false;
+}
+function renderLog() {
+  const open = alerts.find(a => !a.done);
+  $('banner').hidden = !open;
+  if (open) { $('bannerFrom').textContent = open.from; $('bannerText').textContent = open.text; }
+  $('log').replaceChildren(...alerts.map(a => {
+    const make = t => document.createElement(t);
+    const li = make('li'), t = make('time'), d = make('div'), s = make('small'), b = make('button');
+    li.className = a.done ? 'done' : '';
+    t.textContent = clock(a.last); d.textContent = a.text; s.textContent = a.note; d.append(s);
+    b.textContent = a.done ? '已處理' : '標記處理'; b.disabled = a.done;
+    b.onclick = () => { a.done = true; renderLog(); };
+    li.append(t, d, b);
+    return li;
+  }));
+}
+
+/* ========== 10. 測試頁 ========== */
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+async function simulate() {
+  const fs = 48000, per = 30, rnd = n => Math.floor(Math.random() * n);
+  const show = (n, i) => `${n} / ${i}（${Math.round(n / i * 100)}%）`;
+  $('sim').disabled = true;
+  $('simRows').replaceChildren();
+  for (const snr of [-12, -16, -18, -20, -22, -24]) {
+    const tr = $('simRows').insertRow(), cells = [0, 1, 2].map(() => tr.insertCell());
+    const sigma = Math.sqrt(0.405 / 10 ** (snr / 10));
+    let ok = 0, okRaw = 0;
+    for (let i = 1; i <= per; i++) {
+      const msg = { floor: 1 + rnd(40), people: 1 + rnd(15), injury: rnd(3), hazard: rnd(4), id: rnd(TEST_ID), hop: 0 };
+      const x = join([silence(fs, 0.2 + Math.random() * 0.2), synth(frameSymbols(msg), fs), silence(fs, 0.3)]);
+      for (let k = 0; k < x.length; k++) x[k] += sigma * gauss();
+      let hit = null, plain = false;
+      const sim = new Listener(fs, { frame: (m, q, fixed, raw) => { hit = m; plain = raw; }, knock() {}, tap() {} });
+      for (let p = 0; p < x.length; p += 4096) sim.push(x.subarray(p, p + 4096));
+      if (hit && hit.id === msg.id && describe(hit) === describe(msg)) { ok++; if (plain) okRaw++; }
+      cells[0].textContent = `${snr} dB`;
+      cells[1].textContent = show(ok, i);
+      cells[2].textContent = show(okRaw, i);
+      await sleep(0);
+    }
+  }
+  $('sim').disabled = false;
+}
+$('sim').onclick = simulate;
+
+async function burst() {
+  const mine = ++run;
+  if (rx) stopMic();
+  setSession('playback');
+  await audio();
+  $('burst').disabled = true;
+  const fs = ac.sampleRate;
+  const f = join([synth(frameSymbols({ floor: 1, people: 1, injury: 0, hazard: 0, id: TEST_ID, hop: 0 }), fs), silence(fs, 0.7)]);
+  for (let i = 1; i <= 20 && mine === run; i++) { $('sent').textContent = `第 ${i} / 20 次`; await play(f); }
+  $('sent').textContent = mine === run ? '20 次已送完' : '已停止';
+  $('burst').disabled = false;
+}
+$('burst').onclick = burst;
+function resetCount() { got = fixSum = 0; $('got').textContent = 0; }
+$('zero').onclick = resetCount;
+
+const field = load('field', []);
+function drawField() {
+  $('fieldRows').replaceChildren(...field.map(r => {
+    const tr = document.createElement('tr');
+    [r.time, `${r.dist} m`, r.env, `${r.got} / 20`, r.fix ?? '–'].forEach(v => { tr.insertCell().textContent = v; });
+    return tr;
+  }));
+}
+$('keep').onclick = () => {
+  field.push({
+    time: new Date().toLocaleString('zh-TW', { hour12: false }),
+    dist: $('dist').value || '未填', env: $('env').value || '未填',
+    got, fix: got ? (fixSum / got).toFixed(1) : '–'
+  });
+  save('field', field); drawField(); resetCount();
+};
+$('csv').onclick = () => {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const text = '\ufeff' + [['時間', '距離', '環境', '收到', '送出', '平均更正符號'], ...field.map(r => [r.time, r.dist, r.env, r.got, 20, r.fix ?? ''])].map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = '聲援實測紀錄.csv';
+  a.click();
+};
+
+/* ========== 11. 啟動與離線 ========== */
+draw(); drawField();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { $('offline').textContent = '已可離線使用'; })
+    .catch(() => { $('offline').textContent = '離線資料儲存失敗，請重新整理'; });
+}
+</script>
+</body>
+</html>
